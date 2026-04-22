@@ -1,0 +1,19 @@
+﻿        const csvText = await response.text()
+        
+        Papa.parse(csvText, {
+          header: true,
+          skipEmptyLines: true,
+          complete: (results: Papa.ParseResult<any>) => {
+            const parsedData: TableRow[] = results.data.map((row: any) => ({
+              index: row.index || row.Index || '',
+              value: parseFloat(row.value || row.Value || 0)
+            })).filter((row: TableRow) => row.index && !isNaN(row.value))
+            
+            setTable1Data(parsedData)
+            setLoading(false)
+          },
+          error: (error: Papa.ParseError) => {
+            setError('Failed to parse CSV: ' + error.message)
+            setLoading(false)
+          }
+        })
